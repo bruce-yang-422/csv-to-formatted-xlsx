@@ -85,14 +85,13 @@ dotnet test .\CsvToFormattedXlsx.Tests\CsvToFormattedXlsx.Tests.csproj -c Releas
 dotnet run --project .\CsvToFormattedXlsx.App\CsvToFormattedXlsx.App.csproj -c Release -p:Platform=x64
 ```
 
-發布 Windows x64 單檔免安裝版，並依 `csv-to-formatted-xlsx-v版本號-平台.exe` 的格式命名後放到 `releases` 資料夾：
+將 Windows x64 單檔免安裝版直接發布到 `releases`，由建置流程產生版本化檔名。
 
 ```powershell
-dotnet publish .\CsvToFormattedXlsx.App\CsvToFormattedXlsx.App.csproj -c Release -r win-x64 --self-contained true -p:Platform=x64 -p:PublishSingleFile=true -p:EnableMsixTooling=true -p:DebugType=None -o .\publish
-Move-Item .\publish\CsvToFormattedXlsx.App.exe .\releases\csv-to-formatted-xlsx-v0.2.0-win-x64.exe -Force
+dotnet publish .\CsvToFormattedXlsx.App\CsvToFormattedXlsx.App.csproj -c Release -r win-x64 --self-contained true -p:Platform=x64 -p:PublishSingleFile=true -p:EnableMsixTooling=true -p:DebugType=None -p:VersionedRelease=true -o .\releases
 ```
 
-版本號定義在 `CsvToFormattedXlsx.App.csproj` 的 `<Version>`，會寫入 EXE 的檔案內容。發布新版時，請同步更新這個值和檔名中的版本號。`releases` 中的 EXE 不會提交到 Git，請上傳到 GitHub Releases。
+版本號由 `CsvToFormattedXlsx.App.csproj` 的 `<Version>` 同步帶入 EXE 檔名和版本資訊。請保留發布時的檔名，避免 WinUI 找不到單檔封裝內的資源。`releases` 中的 EXE 不會提交到 Git，請另外上傳到 GitHub Releases。
 
 專案也支援 ARM64。若要發布 ARM64 版，請把指令中的 `win-x64` 換成 `win-arm64`，`Platform=x64` 換成 `Platform=ARM64`。
 

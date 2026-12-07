@@ -5,6 +5,7 @@
     <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
     <RootNamespace>CsvToFormattedXlsx.App</RootNamespace>
     <Version>0.2.0</Version>
+    <AssemblyName Condition="'$(VersionedRelease)' == 'true' and '$(RuntimeIdentifier)' != ''">csv-to-formatted-xlsx-v$(Version)-$(RuntimeIdentifier)</AssemblyName>
     <Product>CSV to Formatted XLSX</Product>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets\CxLogo.ico</ApplicationIcon>

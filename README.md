@@ -1,10 +1,14 @@
-# CSV to Formatted XLSX
-
-[![Version](https://img.shields.io/badge/version-v0.2.0-0969da)](https://github.com/bruce-yang-422/csv-to-formatted-xlsx/releases/latest)
-[![Platform](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4)](https://github.com/bruce-yang-422/csv-to-formatted-xlsx/releases/latest)
-[![.NET](https://img.shields.io/badge/.NET-10%20WinUI%203-512BD4)](./CSharpWinUI3/README.md)
-[![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB)](./pyproject.toml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](./LICENSE)
+<div align="center">
+  <img src="./CSharpWinUI3/CsvToFormattedXlsx.App/Assets/CxLogo.png" alt="CSV to Formatted XLSX Logo" width="120" />
+  <h1 align="center">CSV to Formatted XLSX</h1>
+  <p align="center">
+    <a href="https://github.com/bruce-yang-422/csv-to-formatted-xlsx/releases/latest"><img src="https://img.shields.io/badge/version-v0.2.0-0969da" alt="Version" /></a>
+    <a href="https://github.com/bruce-yang-422/csv-to-formatted-xlsx/releases/latest"><img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4" alt="Platform" /></a>
+    <a href="./CSharpWinUI3/README.md"><img src="https://img.shields.io/badge/.NET-10%20WinUI%203-512BD4" alt=".NET" /></a>
+    <a href="./pyproject.toml"><img src="https://img.shields.io/badge/Python-3.11%2B-3776AB" alt="Python" /></a>
+    <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-yellow.svg" alt="License: MIT" /></a>
+  </p>
+</div>
 
 將 Looker Studio、Data Studio 或電商平台匯出的 CSV 報表，安全轉換為適合 Microsoft Excel 閱讀、篩選與樞紐分析的格式化工作簿（`.xlsx`）。所有轉換皆在本機離線執行，不會上傳、修改、移動或刪除原始 CSV 檔案。
 
