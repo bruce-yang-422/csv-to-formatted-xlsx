@@ -16,8 +16,39 @@ from csv_to_formatted_xlsx.models import ColumnKind
 def test_identifier_headers_are_protected_text() -> None:
     """完全相符的中英文識別碼欄名必須分類為受保護文字。"""
 
-    for header in ("條碼", " 貨號 ", "SKU", "訂單編號"):
+    for header in (
+        "條碼",
+        " 貨號 ",
+        "SKU",
+        "訂單編號",
+        "商品代碼",
+        "供應商代碼",
+        "平台商品ID",
+    ):
         assert classify_header(header) is ColumnKind.PROTECTED_TEXT
+
+
+def test_business_headers_use_explicit_numeric_and_text_types() -> None:
+    """指定的業務欄位必須使用明確型別，不依內容推測。"""
+
+    integer_headers = ("數量", "狀態排序順序")
+    decimal_headers = ("單價", "品項小計", "訂單總額", "售價", "建議售價", "成本")
+    text_headers = (
+        "商品代碼",
+        "供應商代碼",
+        "SKU",
+        "規格",
+        "單位",
+        "平台商品ID",
+    )
+
+    for header in integer_headers:
+        assert classify_header(header) is ColumnKind.INTEGER
+    for header in decimal_headers:
+        assert classify_header(header) is ColumnKind.DECIMAL
+    for header in text_headers:
+        assert classify_header(header) in {ColumnKind.PROTECTED_TEXT, ColumnKind.TEXT}
+    assert classify_header("重量_公克") is ColumnKind.POSITIVE_INTEGER_TEXT
 
 
 def test_barcode_related_keywords_are_protected_text() -> None:
@@ -77,6 +108,19 @@ def test_numeric_conversion_is_strict_and_conservative() -> None:
     value, warning = convert_value("12個", ColumnKind.INTEGER)
     assert value == "12個"
     assert warning is not None
+
+
+def test_positive_integer_text_normalizes_decimal_suffix_and_stays_text() -> None:
+    """重量可移除無意義的小數零，但非正整數不得被猜測改寫。"""
+
+    assert convert_value("85.00", ColumnKind.POSITIVE_INTEGER_TEXT) == ("85", None)
+    assert convert_value("1,000.00", ColumnKind.POSITIVE_INTEGER_TEXT) == ("1000", None)
+    assert convert_value("0500", ColumnKind.POSITIVE_INTEGER_TEXT) == ("0500", None)
+
+    for raw_value in ("0", "-1", "85.5", "未知"):
+        value, warning = convert_value(raw_value, ColumnKind.POSITIVE_INTEGER_TEXT)
+        assert value == raw_value
+        assert warning is not None
 
 
 def test_temporal_conversion_creates_real_excel_compatible_values() -> None:

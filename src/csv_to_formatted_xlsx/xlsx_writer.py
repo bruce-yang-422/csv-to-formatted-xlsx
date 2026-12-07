@@ -105,7 +105,7 @@ def write_xlsx(
                 cell.value = converted
                 cell.alignment = BODY_ALIGNMENT
                 if rule.kind is ColumnKind.INTEGER:
-                    cell.number_format = "#,##0"
+                    cell.number_format = "0"
                 elif rule.kind is ColumnKind.DECIMAL:
                     cell.number_format = "#,##0.00"
                 elif rule.kind is ColumnKind.PERCENT:

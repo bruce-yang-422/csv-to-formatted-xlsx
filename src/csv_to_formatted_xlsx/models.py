@@ -16,6 +16,7 @@ class ColumnKind(Enum):
 
     PROTECTED_TEXT = auto()  # 條碼／識別碼：不得做任何型別推測。
     TEXT = auto()
+    POSITIVE_INTEGER_TEXT = auto()  # 正整數正規化後仍以 Excel 文字儲存。
     INTEGER = auto()
     DECIMAL = auto()
     PERCENT = auto()

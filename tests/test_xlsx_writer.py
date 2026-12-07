@@ -39,7 +39,7 @@ def test_xlsx_preserves_identifiers_and_blocks_formulas(tmp_path: Path) -> None:
     assert worksheet["A3"].value == "123456789012345678"
     assert worksheet["A3"].data_type == "s"
     assert worksheet["B2"].value == 1234
-    assert worksheet["B2"].number_format == "#,##0"
+    assert worksheet["B2"].number_format == "0"
     assert worksheet["C2"].value == pytest.approx(0.125)
     assert worksheet["C2"].number_format == "0.00%"
     # data_type='s' 是公式注入防護的關鍵；只有顯示格式 '@' 並不足夠。
@@ -64,6 +64,42 @@ def test_existing_output_is_untouched_when_overwrite_is_disabled(tmp_path: Path)
         write_xlsx(data, output, overwrite=False)
 
     assert output.read_bytes() == b"existing"
+
+
+def test_business_numeric_and_text_columns_have_expected_excel_types(tmp_path: Path) -> None:
+    """指定數值欄可供運算，代碼、規格與重量欄則保留原始文字。"""
+
+    output = tmp_path / "business-columns.xlsx"
+    data = CsvData(
+        headers=[
+            "數量", "單價", "品項小計", "訂單總額", "售價", "建議售價", "成本",
+            "狀態排序順序", "商品代碼", "供應商代碼", "SKU", "規格", "單位",
+            "重量_公克", "平台商品ID",
+        ],
+        rows=[[
+            "2", "12.50", "25", "1,025.75", "20", "22.5", "10.25",
+            "3", "00123", "00391", "000SKU", "01-小包", "盒", "500.00", "000987654321",
+        ]],
+        encoding="utf-8",
+    )
+
+    write_xlsx(data, output)
+
+    workbook = load_workbook(output, data_only=False)
+    worksheet = workbook.active
+    for coordinate in ("A2", "B2", "C2", "D2", "E2", "F2", "G2", "H2"):
+        assert worksheet[coordinate].data_type == "n"
+    assert worksheet["A2"].number_format == "0"
+    assert worksheet["B2"].number_format == "#,##0.00"
+    for coordinate, expected in zip(
+        ("I2", "J2", "K2", "L2", "M2", "N2", "O2"),
+        ("00123", "00391", "000SKU", "01-小包", "盒", "500", "000987654321"),
+        strict=True,
+    ):
+        assert worksheet[coordinate].value == expected
+        assert worksheet[coordinate].data_type == "s"
+        assert worksheet[coordinate].number_format == "@"
+    workbook.close()
 
 
 def test_keyword_barcode_and_order_period_cells_are_pivot_friendly(tmp_path: Path) -> None:

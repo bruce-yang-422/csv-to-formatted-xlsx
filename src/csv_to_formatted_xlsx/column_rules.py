@@ -32,6 +32,9 @@ PROTECTED_HEADERS = {
     "gtin",
     "barcode",
     "訂單編號",
+    "商品代碼",
+    "供應商代碼",
+    "平台商品id",
     "order id",
     "order number",
 }
@@ -57,6 +60,11 @@ TEXT_HEADERS = {
     "系列",
     "品名",
     "包裝單位",
+    "規格",
+    "單位",
+}
+POSITIVE_INTEGER_TEXT_HEADERS = {
+    "重量_公克",
 }
 DATE_HEADERS = {
     "訂單日期",
@@ -101,6 +109,7 @@ YEAR_MONTH_INTEGER_HEADERS = {
 INTEGER_HEADERS = {
     *YEAR_MONTH_INTEGER_HEADERS,
     "數量",
+    "狀態排序順序",
     "quantity",
     "qty",
 }
@@ -108,6 +117,12 @@ DECIMAL_HEADERS = {
     "銷售額",
     "金額",
     "包裝值",
+    "單價",
+    "品項小計",
+    "訂單總額",
+    "售價",
+    "建議售價",
+    "成本",
     "sales",
     "amount",
 }
@@ -158,6 +173,8 @@ def classify_header(header: str, protected_aliases: set[str] | None = None) -> C
         return ColumnKind.DATE
     if "%" in normalized or normalized in {"百分比", "percent", "percentage", "pct"}:
         return ColumnKind.PERCENT
+    if normalized in POSITIVE_INTEGER_TEXT_HEADERS:
+        return ColumnKind.POSITIVE_INTEGER_TEXT
     if normalized in INTEGER_HEADERS or english_searchable in INTEGER_HEADERS:
         return ColumnKind.INTEGER
     if normalized in DECIMAL_HEADERS:
@@ -187,6 +204,20 @@ def convert_value(value: str, kind: ColumnKind) -> tuple[object | None, str | No
         return value, None
 
     stripped = value.strip()
+    if kind is ColumnKind.POSITIVE_INTEGER_TEXT:
+        compact_number = stripped.replace(",", "")
+        if _INTEGER_RE.fullmatch(stripped):
+            if int(compact_number) > 0:
+                return compact_number.removeprefix("+"), None
+        elif _DECIMAL_RE.fullmatch(stripped):
+            try:
+                number = Decimal(compact_number)
+                if number > 0 and number == number.to_integral_value():
+                    return str(int(number)), None
+            except InvalidOperation:
+                pass
+        return value, "不是正整數，已保留原始文字"
+
     if kind is ColumnKind.INTEGER:
         if _INTEGER_RE.fullmatch(stripped):
             return int(stripped.replace(",", "")), None
