@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="CsvToFormattedXlsx.App/CsvToFormattedXlsx.App.csproj" />
+  <Project Path="CsvToFormattedXlsx.Core/CsvToFormattedXlsx.Core.csproj" />
+  <Project Path="CsvToFormattedXlsx.Tests/CsvToFormattedXlsx.Tests.csproj" />
+</Solution>

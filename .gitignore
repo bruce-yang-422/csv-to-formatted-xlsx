@@ -29,6 +29,20 @@ release/
 *.manifest
 *.pkg
 
+# WinUI 3 / .NET build output
+/CSharpWinUI3/**/bin/
+/CSharpWinUI3/**/obj/
+/CSharpWinUI3/.vs/
+/CSharpWinUI3/publish/
+/CSharpWinUI3/build-winui.log
+!/CSharpWinUI3/CsvToFormattedXlsx.App/app.manifest
+
+# Local Windows release binaries and runtime data
+/CSharpWinUI3/releases/*.exe
+/CSharpWinUI3/releases/in/
+/CSharpWinUI3/releases/out/
+/CSharpWinUI3/releases/logs/
+
 # Runtime input, output, logs, and temporary files
 in/*.csv
 in/*.CSV
